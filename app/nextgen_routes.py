@@ -385,7 +385,7 @@ def nextgen_draft_action(draft_id: int, action: str, db: Session = Depends(get_d
 def reorder_approval_page(token: str, request: Request, db: Session = Depends(get_db)):
     draft = auto_reorder.read_approval_token(db, token)
     if draft is None:
-        return HTMLResponse("<!doctype html><meta charset=utf-8><title>Μη έγκυρος σύνδεσμος</title><p>Ο σύνδεσμος έληξε ή δεν είναι έγκυρος.</p>", status_code=404)
+        return HTMLResponse("<!doctype html><meta charset=utf-8><meta name=\"robots\" content=\"noindex, nofollow\"><title>Μη έγκυρος σύνδεσμος</title><p>Ο σύνδεσμος έληξε ή δεν είναι έγκυρος.</p>", status_code=404)
     return templates.TemplateResponse(
         "reorder_approval.html",
         {"request": request, "draft": auto_reorder.draft_view(draft), "token": token, "done": request.query_params.get("done")},

@@ -8,7 +8,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
-from starlette.responses import FileResponse
+from starlette.responses import FileResponse, PlainTextResponse
 
 try:
     from app.runtime_config import load_runtime_settings, resolve_session_secret
@@ -121,6 +121,7 @@ async def add_security_headers(request: Request, call_next):
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"
+    response.headers["X-Robots-Tag"] = "noindex, nofollow"
     forwarded_scheme = request.headers.get("x-forwarded-proto", "").split(",", 1)[0]
     is_https = request.url.scheme == "https" or forwarded_scheme.strip().lower() == "https"
     if is_https:
@@ -247,6 +248,14 @@ if not runtime_settings.operations_source_mode:
     app.include_router(accountability_router)
     app.include_router(shelf_labels_router)
 app.include_router(operations_summary_router)
+
+
+_ROBOTS_TXT = "User-agent: *\nAllow: /\n"
+
+
+@app.get("/robots.txt", include_in_schema=False)
+def robots_txt() -> PlainTextResponse:
+    return PlainTextResponse(_ROBOTS_TXT)
 
 
 @app.get("/health")
